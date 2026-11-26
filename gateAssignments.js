@@ -406,6 +406,31 @@ async function refreshFromVatsim() {
   }
   const pilots = Array.isArray(data.pilots) ? data.pilots : [];
   const now = Date.now();
+
+  // Who is on the network, for the plugin sync (controller verification,
+  // pruning holds of pilots who left).
+  network.controllers = new Set(
+    (Array.isArray(data.controllers) ? data.controllers : [])
+      .map((c) => String(c.callsign || '').toUpperCase()).filter(Boolean));
+  network.pilots = new Set(pilots.map((p) => String(p.callsign || '').toUpperCase()).filter(Boolean));
+  // Squawks in use network-wide: what each transponder shows and what each
+  // flight plan has assigned. code -> Set(callsign)
+  network.squawks = new Map();
+  for (const p of pilots) {
+    const cs = String(p.callsign || '').toUpperCase();
+    if (!cs) continue;
+    const codes = [p.transponder, p.flight_plan && p.flight_plan.assigned_transponder];
+    for (const c of codes) {
+      const code = String(c || '').padStart(4, '0');
+      if (!/^[0-7]{4}$/.test(code) || code === '0000') continue;
+      if (!network.squawks.has(code)) network.squawks.set(code, new Set());
+      network.squawks.get(code).add(cs);
+    }
+  }
+  network.fetchedAt = now;
+  for (const fn of refreshListeners) {
+    try { fn(network); } catch (err) { console.error('refresh listener failed:', err.message); }
+  }
   // For each DR airport, track which callsigns are "still around" (either filed
   // arrival OR physically near the airport). Anything else becomes stale.
   const activeByAirport = {};
@@ -476,6 +501,27 @@ function startRefreshLoop() {
   return setInterval(refreshFromVatsim, REFRESH_INTERVAL_MS);
 }
 
+// Latest VATSIM network membership (empty until the first successful fetch).
+const network = { controllers: new Set(), pilots: new Set(), squawks: new Map(), fetchedAt: 0 };
+const refreshListeners = [];
+let onDemandRefresh = null;
+
+function getNetwork() {
+  return network;
+}
+
+function onRefresh(fn) {
+  refreshListeners.push(fn);
+}
+
+// Extra refresh outside the 60 s loop (e.g. a controller who just logged on
+// isn't in the last fetch yet). At most one every 15 s.
+function refreshSoon() {
+  if (onDemandRefresh || Date.now() - network.fetchedAt < 15 * 1000) return onDemandRefresh;
+  onDemandRefresh = refreshFromVatsim().finally(() => { onDemandRefresh = null; });
+  return onDemandRefresh;
+}
+
 module.exports = {
   isDrAirport,
   listAirports,
@@ -485,5 +531,8 @@ module.exports = {
   releaseAssignment,
   refreshFromVatsim,
   startRefreshLoop,
+  getNetwork,
+  onRefresh,
+  refreshSoon,
   DR_AIRPORT_GATES
 };

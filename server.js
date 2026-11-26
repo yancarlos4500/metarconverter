@@ -3,8 +3,19 @@ const fs = require('fs');
 const path = require('path');
 const { URL } = require('url');
 const gateApi = require('./gateAssignments');
+const sync = require('./sync');
 
 const PORT = process.env.PORT || 3000;
+// Optional shared secret for /sync (header X-Sync-Key). Unset = open.
+const SYNC_KEY = process.env.SYNC_KEY || '';
+// Only accept heartbeats from callsigns online as VATSIM controllers
+// (set SYNC_VERIFY_VATSIM=0 for sweatbox / local testing).
+const SYNC_VERIFY_VATSIM = process.env.SYNC_VERIFY_VATSIM !== '0';
+
+gateApi.onRefresh((network) => {
+  sync.setNetworkSquawks(network.squawks);
+  sync.prune(network.pilots);
+});
 const MAP_HTML_PATH = path.join(__dirname, 'public', 'map.html');
 
 function sendJson(res, status, payload) {
@@ -196,9 +207,73 @@ const server = http.createServer(async (req, res) => {
         createAssignment: 'POST /gates/:icao/assignments  body:{callsign,gate?}',
         changeAssignment: 'PUT /gates/:icao/assignments/:callsign  body:{gate}',
         releaseAssignment: 'DELETE /gates/:icao/assignments/:callsign',
-        forceRefresh: 'POST /gates/refresh'
+        forceRefresh: 'POST /gates/refresh',
+        syncHeartbeat: 'POST /sync/heartbeat  body:{callsign,positionId,plugin,chains,runways}',
+        syncState: 'GET /sync/state',
+        syncHold: 'PUT|DELETE /sync/holds/:callsign  body:{fix,by} / ?by=',
+        syncPromotion: 'PUT /sync/promotions/:icao/:callsign  body:{n,by}',
+        syncSquawk: 'POST /sync/squawk  body:{callsign,category,current,exclude,by}'
       }
     }));
+    return;
+  }
+
+  // ---- Plugin sync API (shared runways, SID handlers, holds, sequence) ----
+  // POST   /sync/heartbeat                   -> body {callsign, positionId, plugin, chains, runways}; returns snapshot
+  // GET    /sync/state                       -> snapshot (read-only)
+  // PUT    /sync/holds/:cs                   -> body {fix, by}
+  // DELETE /sync/holds/:cs?by=CS
+  // PUT    /sync/promotions/:icao/:cs        -> body {n, by}  (n = 0 clears)
+  // POST   /sync/squawk                      -> body {callsign, category, current, exclude, by}; returns {code}
+  if (url.pathname.startsWith('/sync/')) {
+    if (SYNC_KEY && req.headers['x-sync-key'] !== SYNC_KEY) {
+      sendJson(res, 401, { error: 'Missing or wrong X-Sync-Key.' });
+      return;
+    }
+    try {
+      if (url.pathname === '/sync/state' && req.method === 'GET') {
+        sendJson(res, 200, sync.snapshot());
+        return;
+      }
+      if (url.pathname === '/sync/heartbeat' && req.method === 'POST') {
+        const body = await readJsonBody(req);
+        const callsign = sync.cleanCallsign(body.callsign);
+        if (SYNC_VERIFY_VATSIM) {
+          const net = gateApi.getNetwork();
+          if (net.fetchedAt && !net.controllers.has(callsign)) {
+            gateApi.refreshSoon();   // may have just logged on
+            sendJson(res, 403, { error: `${callsign} is not online as a VATSIM controller (yet).` });
+            return;
+          }
+        }
+        sendJson(res, 200, sync.heartbeat(body));
+        return;
+      }
+      const hold = url.pathname.match(/^\/sync\/holds\/([^/]+)$/);
+      if (hold && req.method === 'PUT') {
+        const body = await readJsonBody(req);
+        sendJson(res, 200, sync.setHold(decodeURIComponent(hold[1]), body.fix, body.by));
+        return;
+      }
+      if (hold && req.method === 'DELETE') {
+        sendJson(res, 200, sync.clearHold(decodeURIComponent(hold[1]), url.searchParams.get('by')));
+        return;
+      }
+      if (url.pathname === '/sync/squawk' && req.method === 'POST') {
+        const body = await readJsonBody(req);
+        sendJson(res, 200, sync.assignSquawk(body));
+        return;
+      }
+      const promo = url.pathname.match(/^\/sync\/promotions\/([A-Za-z]{4})\/([^/]+)$/);
+      if (promo && req.method === 'PUT') {
+        const body = await readJsonBody(req);
+        sendJson(res, 200, sync.setPromotion(promo[1], decodeURIComponent(promo[2]), body.n, body.by));
+        return;
+      }
+      sendJson(res, 404, { error: 'Not found' });
+    } catch (err) {
+      sendJson(res, err.statusCode || 500, { error: err.message });
+    }
     return;
   }
 
