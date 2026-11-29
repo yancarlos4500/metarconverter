@@ -63,7 +63,17 @@ const state = {
   holds: {},                // callsign -> { fix, by, at }
   promotions: {},           // "ICAO|CALLSIGN" -> { n, by, at }
   squawks: {},              // callsign -> { code, category, by, at }
+  markers: {},              // id -> { id, lat, lon, lines, by, pos, at }  (Distributed Text Markers)
+  nextMarker: 1,
 };
+
+// Distributed Text Markers (handbook 5.3.3): up to 100, each up to 3 lines
+// of 12 characters. They live as long as at least one controller is
+// connected and are dropped when the last one goes away.
+const MAX_MARKERS = 100;
+const MARKER_LINES = 3;
+const MARKER_LINE_LEN = 12;
+const MARKER_TEXT_RE = /^[\x20-\x7E]*$/;
 
 const bump = () => { state.version += 1; };
 
@@ -114,6 +124,9 @@ function snapshot(now = Date.now()) {
     holds: state.holds,
     promotions: state.promotions,
     squawks: Object.fromEntries(Object.entries(state.squawks).map(([cs, s]) => [cs, s.code])),
+    markers: Object.values(state.markers).map((m) => ({
+      id: m.id, lat: m.lat, lon: m.lon, lines: m.lines, by: m.by, pos: m.pos,
+    })),
   };
 }
 
@@ -143,6 +156,9 @@ function heartbeat(body) {
   const callsign = cleanCallsign(body.callsign);
   const positionId = String(body.positionId || '').trim().toUpperCase().slice(0, 8);
   const plugin = String(body.plugin || '').slice(0, 32);
+
+  // Nobody was connected: the markers went with the last controller.
+  dropMarkersIfAlone(now);
 
   const prev = state.controllers.get(callsign);
   if (!prev || prev.positionId !== positionId || now - prev.lastSeen > PRESENCE_TTL_MS) bump();
@@ -250,6 +266,46 @@ function assignSquawk(body) {
   return { callsign: cs, code, category, kept: code === current };
 }
 
+function dropMarkersIfAlone(now = Date.now()) {
+  if (Object.keys(state.markers).length && onlineControllers(now).length === 0) {
+    state.markers = {};
+    bump();
+  }
+}
+
+// body: { lat, lon, lines: [up to 3 strings of up to 12 chars], by }
+function addMarker(body) {
+  const who = requireOnline(body.by);
+  const lat = Number(body.lat);
+  const lon = Number(body.lon);
+  if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
+    throw httpError(400, 'Invalid position.');
+  }
+  const raw = Array.isArray(body.lines) ? body.lines : [];
+  const lines = raw.slice(0, MARKER_LINES).map((l) => String(l == null ? '' : l).toUpperCase().slice(0, MARKER_LINE_LEN));
+  if (lines.some((l) => !MARKER_TEXT_RE.test(l))) throw httpError(400, 'Invalid text.');
+  while (lines.length && !lines[lines.length - 1].trim()) lines.pop();
+  if (!lines.length) throw httpError(400, 'Empty text.');
+  if (Object.keys(state.markers).length >= MAX_MARKERS) {
+    throw httpError(409, `Maximum of ${MAX_MARKERS} text markers reached.`);
+  }
+  const id = String(state.nextMarker++);
+  const c = state.controllers.get(who);
+  state.markers[id] = {
+    id, lat: Math.round(lat * 1e6) / 1e6, lon: Math.round(lon * 1e6) / 1e6, lines, by: who,
+    pos: (c && c.positionId) || '', at: Date.now(),
+  };
+  bump();
+  return { ok: true, id, version: state.version };
+}
+
+function deleteMarker(id, by) {
+  requireOnline(by);
+  const key = String(id || '');
+  if (state.markers[key]) { delete state.markers[key]; bump(); }
+  return { ok: true, version: state.version };
+}
+
 function setNetworkSquawks(map) {
   if (map instanceof Map) networkSquawks = map;
 }
@@ -279,6 +335,7 @@ function prune(pilotCallsigns) {
     if (now - c.lastSeen > 10 * PRESENCE_TTL_MS) state.controllers.delete(cs);
   }
   if (changed) bump();
+  dropMarkersIfAlone(now);
 }
 
 module.exports = {
@@ -288,6 +345,8 @@ module.exports = {
   clearHold,
   setPromotion,
   assignSquawk,
+  addMarker,
+  deleteMarker,
   setNetworkSquawks,
   prune,
   httpError,

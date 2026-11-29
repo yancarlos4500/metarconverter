@@ -212,7 +212,9 @@ const server = http.createServer(async (req, res) => {
         syncState: 'GET /sync/state',
         syncHold: 'PUT|DELETE /sync/holds/:callsign  body:{fix,by} / ?by=',
         syncPromotion: 'PUT /sync/promotions/:icao/:callsign  body:{n,by}',
-        syncSquawk: 'POST /sync/squawk  body:{callsign,category,current,exclude,by}'
+        syncSquawk: 'POST /sync/squawk  body:{callsign,category,current,exclude,by}',
+        syncMarkerAdd: 'POST /sync/markers  body:{lat,lon,lines,by}',
+        syncMarkerDelete: 'DELETE /sync/markers/:id?by=CS'
       }
     }));
     return;
@@ -262,6 +264,16 @@ const server = http.createServer(async (req, res) => {
       if (url.pathname === '/sync/squawk' && req.method === 'POST') {
         const body = await readJsonBody(req);
         sendJson(res, 200, sync.assignSquawk(body));
+        return;
+      }
+      if (url.pathname === '/sync/markers' && req.method === 'POST') {
+        const body = await readJsonBody(req);
+        sendJson(res, 200, sync.addMarker(body));
+        return;
+      }
+      const marker = url.pathname.match(/^\/sync\/markers\/([^/]+)$/);
+      if (marker && req.method === 'DELETE') {
+        sendJson(res, 200, sync.deleteMarker(decodeURIComponent(marker[1]), url.searchParams.get('by')));
         return;
       }
       const promo = url.pathname.match(/^\/sync\/promotions\/([A-Za-z]{4})\/([^/]+)$/);
