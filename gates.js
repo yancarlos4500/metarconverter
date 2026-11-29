@@ -70,11 +70,139 @@ const DR_AIRPORT_GATES = {
       'C1':   { lat: 18.579622, lon: -68.361119 },
       'C2':   { lat: 18.579439, lon: -68.361778 },
       'TVIP': { lat: 18.564083, lon: -68.358297 }
-    }
+    },
+    // Stands that can't be used together (GRpluginStands.txt BLOCKS).
+    gateBlocks: { 'B23': ['B23A', 'B23B'], 'B23A': ['B23'], 'B23B': ['B23'], 'B29': ['B29A'], 'B29A': ['B29'], 'B30': ['B30A'], 'B30A': ['B30'] }
+  },
+  MDSD: { // Las Americas International - stands from GRpluginStands.txt (same names as GRPlugin)
+    name: 'Las Americas International',
+    lat: 18.4346, lon: -69.6767,
+    gates: ['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C9', 'C10', 'C11', 'C12', 'C13', 'C14', 'C15', 'C16', 'P11', 'P13', 'P14', 'P15', 'P17', 'P18'],
+    gateCoords: {
+      'L1': { lat: 18.428652, lon: -69.675178 },
+      'L2': { lat: 18.428594, lon: -69.674843 },
+      'L3': { lat: 18.428764, lon: -69.674704 },
+      'L4': { lat: 18.429013, lon: -69.674467 },
+      'L5': { lat: 18.429411, lon: -69.674600 },
+      'L6': { lat: 18.429528, lon: -69.674867 },
+      'L7': { lat: 18.430297, lon: -69.675394 },
+      'C1': { lat: 18.434606, lon: -69.676457 },
+      'C2': { lat: 18.435229, lon: -69.676556 },
+      'C3': { lat: 18.435872, lon: -69.676919 },
+      'C4': { lat: 18.436203, lon: -69.677035 },
+      'C5': { lat: 18.436668, lon: -69.677210 },
+      'C6': { lat: 18.437122, lon: -69.677404 },
+      'C7': { lat: 18.437499, lon: -69.677571 },
+      'C8': { lat: 18.437922, lon: -69.677631 },
+      'C9': { lat: 18.438297, lon: -69.677789 },
+      'C10': { lat: 18.438650, lon: -69.678006 },
+      'C11': { lat: 18.439033, lon: -69.678150 },
+      'C12': { lat: 18.439417, lon: -69.678297 },
+      'C13': { lat: 18.439800, lon: -69.678442 },
+      'C14': { lat: 18.440175, lon: -69.678583 },
+      'C15': { lat: 18.440536, lon: -69.678763 },
+      'C16': { lat: 18.440914, lon: -69.678919 },
+      'P11': { lat: 18.431053, lon: -69.675674 },
+      'P13': { lat: 18.431279, lon: -69.675591 },
+      'P14': { lat: 18.431421, lon: -69.676029 },
+      'P15': { lat: 18.431999, lon: -69.676271 },
+      'P17': { lat: 18.432437, lon: -69.676261 },
+      'P18': { lat: 18.432297, lon: -69.676617 }
+    },
+    // Wake categories each stand takes (L/M/H) and users (A airliner, B business, P private).
+    gateWtc: { 'L1': 'LMH', 'L2': 'LMH', 'L3': 'LMH', 'L4': 'LMH', 'L5': 'LMH', 'L6': 'LMH', 'L7': 'LMH', 'C1': 'LMH', 'C2': 'LMH', 'C3': 'LMH', 'C4': 'LMH', 'C5': 'LMH', 'C6': 'LMH', 'C7': 'LMH', 'C8': 'LMH', 'C9': 'LMH', 'C10': 'LMH', 'C11': 'LMH', 'C12': 'LMH', 'C13': 'LMH', 'C14': 'LMH', 'C15': 'LMH', 'C16': 'LMH', 'P11': 'LMH', 'P13': 'LMH', 'P14': 'LMH', 'P15': 'LMH', 'P17': 'LMH', 'P18': 'LMH' },
+    gateUse: {  },
+    gateBlocks: {  }
+  },
+  MDST: { // Cibao International - stands from GRpluginStands.txt (same names as GRPlugin)
+    name: 'Cibao International',
+    lat: 19.4027, lon: -70.6019,
+    gates: ['A1', 'A2', 'A3', 'B1', 'B2', 'B3', 'B4', 'C1', 'C2', 'C3', 'C4', 'B2R'],
+    gateCoords: {
+      'A1': { lat: 19.403476, lon: -70.605852 },
+      'A2': { lat: 19.403516, lon: -70.606098 },
+      'A3': { lat: 19.403579, lon: -70.606338 },
+      'B1': { lat: 19.402452, lon: -70.601123 },
+      'B2': { lat: 19.402753, lon: -70.601447 },
+      'B3': { lat: 19.402831, lon: -70.601800 },
+      'B4': { lat: 19.402631, lon: -70.602367 },
+      'C1': { lat: 19.401797, lon: -70.598372 },
+      'C2': { lat: 19.401917, lon: -70.598907 },
+      'C3': { lat: 19.402043, lon: -70.599453 },
+      'C4': { lat: 19.402110, lon: -70.600079 },
+      'B2R': { lat: 19.402753, lon: -70.601447 }
+    },
+    // Wake categories each stand takes (L/M/H) and users (A airliner, B business, P private).
+    gateWtc: { 'A1': 'LM', 'A2': 'LM', 'A3': 'LM', 'B1': 'LMH', 'B2': 'LMH', 'B3': 'LMH', 'B4': 'LMH', 'C1': 'LMH', 'C2': 'LMH', 'C3': 'LMH', 'C4': 'LMH', 'B2R': 'LMH' },
+    gateUse: { 'A1': 'PHB', 'A2': 'PHB', 'A3': 'PHB' },
+    gateBlocks: { 'B2': ['B2R'], 'B2R': ['B2'] }
+  },
+  MDJB: { // La Isabela (Higuero) - stands from GRpluginStands.txt (same names as GRPlugin)
+    name: 'La Isabela (Higuero)',
+    lat: 18.5768, lon: -69.9830,
+    gates: ['P-11', 'P-10', 'P-09', 'P-08', 'P-07', 'P-06', 'P-05', 'P-04', 'P-03', 'P-02', 'P-01', 'Y1', 'Y2', 'Y3', 'Y4', 'Y5'],
+    gateCoords: {
+      'P-11': { lat: 18.576442, lon: -69.983550 },
+      'P-10': { lat: 18.576247, lon: -69.983550 },
+      'P-09': { lat: 18.576090, lon: -69.983561 },
+      'P-08': { lat: 18.575886, lon: -69.983550 },
+      'P-07': { lat: 18.575725, lon: -69.983550 },
+      'P-06': { lat: 18.575534, lon: -69.983571 },
+      'P-05': { lat: 18.576379, lon: -69.982725 },
+      'P-04': { lat: 18.576138, lon: -69.982764 },
+      'P-03': { lat: 18.575894, lon: -69.982791 },
+      'P-02': { lat: 18.575646, lon: -69.982823 },
+      'P-01': { lat: 18.575240, lon: -69.982836 },
+      'Y1': { lat: 18.579057, lon: -69.982574 },
+      'Y2': { lat: 18.578832, lon: -69.982607 },
+      'Y3': { lat: 18.578614, lon: -69.982606 },
+      'Y4': { lat: 18.578438, lon: -69.982632 },
+      'Y5': { lat: 18.578258, lon: -69.982643 }
+    },
+    // Wake categories each stand takes (L/M/H) and users (A airliner, B business, P private).
+    gateWtc: { 'P-11': 'LM', 'P-10': 'LM', 'P-09': 'LM', 'P-08': 'LM', 'P-07': 'LM', 'P-06': 'LM', 'P-05': 'LM', 'P-04': 'LM', 'P-03': 'LM', 'P-02': 'LM', 'P-01': 'LM', 'Y1': 'L', 'Y2': 'L', 'Y3': 'L', 'Y4': 'L', 'Y5': 'L' },
+    gateUse: {  },
+    gateBlocks: {  }
+  },
+  MDPP: { // Gregorio Luperon International - stands from GRpluginStands.txt (same names as GRPlugin)
+    name: 'Gregorio Luperon International',
+    lat: 19.7559, lon: -70.5643,
+    gates: ['A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10'],
+    gateCoords: {
+      'A2': { lat: 19.756624, lon: -70.562488 },
+      'A3': { lat: 19.756519, lon: -70.562877 },
+      'A4': { lat: 19.756278, lon: -70.563667 },
+      'A5': { lat: 19.756000, lon: -70.564472 },
+      'A6': { lat: 19.755913, lon: -70.564920 },
+      'A7': { lat: 19.755812, lon: -70.565335 },
+      'A8': { lat: 19.755358, lon: -70.565389 },
+      'A9': { lat: 19.755250, lon: -70.565144 },
+      'A10': { lat: 19.755091, lon: -70.564760 }
+    },
+    // Wake categories each stand takes (L/M/H) and users (A airliner, B business, P private).
+    gateWtc: { 'A2': 'LM', 'A3': 'LM', 'A4': 'LM', 'A5': 'LMH', 'A6': 'LMH', 'A7': 'LMH', 'A8': 'LM', 'A9': 'LM', 'A10': 'LM' },
+    gateUse: {  },
+    gateBlocks: {  }
+  },
+  MDLR: { // La Romana International - stands from GRpluginStands.txt (same names as GRPlugin)
+    name: 'La Romana International',
+    lat: 18.4491, lon: -68.9120,
+    gates: ['1', '2', '3', '4', '5', '6', '7', '8'],
+    gateCoords: {
+      '1': { lat: 18.448809, lon: -68.909525 },
+      '2': { lat: 18.448899, lon: -68.910409 },
+      '3': { lat: 18.448986, lon: -68.911051 },
+      '4': { lat: 18.449068, lon: -68.911721 },
+      '5': { lat: 18.449161, lon: -68.912391 },
+      '6': { lat: 18.449226, lon: -68.913072 },
+      '7': { lat: 18.449300, lon: -68.913751 },
+      '8': { lat: 18.449364, lon: -68.914286 }
+    },
+    // Wake categories each stand takes (L/M/H) and users (A airliner, B business, P private).
+    gateWtc: { '1': 'LMH', '2': 'LMH', '3': 'LMH', '4': 'LMH', '5': 'LMH', '6': 'LMH', '7': 'LMH', '8': 'LMH' },
+    gateUse: {  },
+    gateBlocks: {  }
   }
 };
-
-module.exports = { DR_AIRPORT_GATES };
-
 
 module.exports = { DR_AIRPORT_GATES };

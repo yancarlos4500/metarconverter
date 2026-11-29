@@ -121,11 +121,22 @@ function nearestGate(icao, lat, lon) {
   return best;
 }
 
-// reverse lookup: gate -> callsign per airport
+// Stands that can't be used at the same time as `gate` (GRpluginStands.txt
+// BLOCKS, either direction).
+function blockedWith(icao, gate) {
+  const blocks = (DR_AIRPORT_GATES[icao] && DR_AIRPORT_GATES[icao].gateBlocks) || {};
+  const out = new Set(blocks[gate] || []);
+  for (const [g, list] of Object.entries(blocks)) if (list.includes(gate)) out.add(g);
+  return out;
+}
+
+// reverse lookup: gate -> callsign per airport. A stand is also in use when
+// a stand that blocks it is.
 function gateInUse(icao, gate) {
   if (isShareableGate(gate)) return false;
   const a = assignments[icao] || {};
-  return Object.values(a).some((entry) => entry.gate === gate);
+  const blocked = blockedWith(icao, gate);
+  return Object.values(a).some((entry) => entry.gate === gate || blocked.has(entry.gate));
 }
 
 function isDrAirport(icao) {
@@ -139,7 +150,7 @@ function preferredGateTiers(icao, callsign, meta = {}) {
   const inventory = DR_AIRPORT_GATES[icao];
   if (!inventory) return [];
   const all = inventory.gates;
-  if (icao !== 'MDPC') return [all];
+  if (icao !== 'MDPC') return genericGateTiers(inventory, callsign, meta);
 
   // Filter out gates that should never be auto-assigned.
   const allowed = all.filter((g) => !MDPC_BLOCKED_AUTO_GATES.has(g));
@@ -185,6 +196,26 @@ function preferredGateTiers(icao, callsign, meta = {}) {
     return [vip];
   }
   return [apron1, northAvailable, rest, vip];
+}
+
+// Airports other than MDPC, from the GRpluginStands.txt data: only stands
+// that take the aircraft's wake category (heavies need an "H" stand), and
+// airliners on airliner stands first, GA (callsign without an airline
+// prefix) on private / business stands first.
+function genericGateTiers(inventory, callsign, meta) {
+  const wtc = inventory.gateWtc || {};
+  const use = inventory.gateUse || {};
+  const heavy = isHeavyType(meta.aircraftType);
+  const ga = classifyCallsign(callsign) === 'VIP';
+  const fits = inventory.gates.filter((g) => {
+    const w = wtc[g] || 'LMH';
+    if (heavy) return w.includes('H');
+    return w.includes('M') || (ga && w.includes('L'));
+  });
+  const usersOf = (g) => use[g] || 'A';
+  const preferred = fits.filter((g) => (ga ? /[PB]/.test(usersOf(g)) : usersOf(g).includes('A')));
+  const others = fits.filter((g) => !preferred.includes(g));
+  return [preferred, others];
 }
 
 function pickNextGate(icao, callsign, meta = {}) {
@@ -350,7 +381,8 @@ function listAssignments(icao) {
   }));
   const used = new Set(assigned.map((a) => a.gate));
   // Shareable gates (e.g. TVIP) hold unlimited aircraft and are always "available".
-  const available = inventory.gates.filter((g) => isShareableGate(g) || !used.has(g));
+  // Not assigned and not blocked by an assigned neighbour (BLOCKS).
+  const available = inventory.gates.filter((g) => isShareableGate(g) || !gateInUse(icao, g));
   const positions = gatePositions(icao);
   // Multiple callsigns can share TVIP; join them for display.
   const callsignsByGate = {};
