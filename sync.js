@@ -65,7 +65,15 @@ const state = {
   squawks: {},              // callsign -> { code, category, by, at }
   markers: {},              // id -> { id, lat, lon, lines, by, pos, at }  (Distributed Text Markers)
   nextMarker: 1,
+  suggestions: {},          // callsign -> { adep, rwy, sid, route, by, at }  (SID / route suggestions)
 };
+
+// SID / route suggestions: the airport's handler plugin works out the SID
+// for the runway in use and posts it here instead of amending the flight
+// plan; the flight strips show it. Prefiled flights aren't in the pilot
+// list, so these only expire by age (or when the plugin clears them).
+const SUGGESTION_TTL_MS = 2 * 60 * 60 * 1000;
+const ROUTE_RE = /^[A-Z0-9/ .+-]{0,400}$/;
 
 // Distributed Text Markers (handbook 5.3.3): up to 100, each up to 3 lines
 // of 12 characters. They live as long as at least one controller is
@@ -143,6 +151,7 @@ function overview(now = Date.now()) {
     chains: state.chains,
     squawks: Object.entries(state.squawks).map(([callsign, s]) => ({ callsign, ...s })),
     markers: Object.values(state.markers),
+    suggestions: state.suggestions,
     limits: { markers: MAX_MARKERS },
   };
 }
@@ -323,6 +332,35 @@ function deleteMarker(id, by) {
   return { ok: true, version: state.version };
 }
 
+// body: { adep, rwy, sid, route, by }
+function setSuggestion(callsign, body) {
+  const cs = cleanCallsign(callsign);
+  const who = requireOnline(body.by);
+  const adep = String(body.adep || '').toUpperCase();
+  if (!ICAO_RE.test(adep)) throw httpError(400, 'Invalid airport.');
+  const rwy = String(body.rwy || '').toUpperCase();
+  if (rwy && !RWY_RE.test(rwy)) throw httpError(400, 'Invalid runway.');
+  const sid = String(body.sid || '').toUpperCase().slice(0, 12);
+  if (sid && !/^[A-Z0-9]{2,12}$/.test(sid)) throw httpError(400, 'Invalid SID.');
+  const route = String(body.route || '').toUpperCase().replace(/\s+/g, ' ').trim();
+  if (!ROUTE_RE.test(route)) throw httpError(400, 'Invalid route.');
+  const prev = state.suggestions[cs];
+  if (!prev || prev.adep !== adep || prev.rwy !== rwy || prev.sid !== sid || prev.route !== route) bump();
+  state.suggestions[cs] = { adep, rwy, sid, route, by: who, at: Date.now() };
+  return { ok: true, version: state.version };
+}
+
+function clearSuggestion(callsign, by) {
+  const cs = cleanCallsign(callsign);
+  requireOnline(by);
+  if (state.suggestions[cs]) { delete state.suggestions[cs]; bump(); }
+  return { ok: true, version: state.version };
+}
+
+function suggestions() {
+  return { version: state.version, suggestions: state.suggestions };
+}
+
 function setNetworkSquawks(map) {
   if (map instanceof Map) networkSquawks = map;
 }
@@ -348,6 +386,9 @@ function prune(pilotCallsigns) {
       changed = true;
     }
   }
+  for (const [cs, s] of Object.entries(state.suggestions)) {
+    if (now - s.at > SUGGESTION_TTL_MS) { delete state.suggestions[cs]; changed = true; }
+  }
   for (const [cs, c] of state.controllers) {
     if (now - c.lastSeen > 10 * PRESENCE_TTL_MS) state.controllers.delete(cs);
   }
@@ -365,6 +406,9 @@ module.exports = {
   assignSquawk,
   addMarker,
   deleteMarker,
+  setSuggestion,
+  clearSuggestion,
+  suggestions,
   setNetworkSquawks,
   prune,
   httpError,

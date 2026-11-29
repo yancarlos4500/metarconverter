@@ -215,7 +215,9 @@ const server = http.createServer(async (req, res) => {
         syncPromotion: 'PUT /sync/promotions/:icao/:callsign  body:{n,by}',
         syncSquawk: 'POST /sync/squawk  body:{callsign,category,current,exclude,by}',
         syncMarkerAdd: 'POST /sync/markers  body:{lat,lon,lines,by}',
-        syncMarkerDelete: 'DELETE /sync/markers/:id?by=CS'
+        syncMarkerDelete: 'DELETE /sync/markers/:id?by=CS',
+        syncSuggestions: 'GET /sync/suggestions',
+        syncSuggestion: 'PUT|DELETE /sync/suggestions/:callsign  body:{adep,rwy,sid,route,by} / ?by=CS'
       }
     }));
     return;
@@ -274,6 +276,20 @@ const server = http.createServer(async (req, res) => {
       if (url.pathname === '/sync/markers' && req.method === 'POST') {
         const body = await readJsonBody(req);
         sendJson(res, 200, sync.addMarker(body));
+        return;
+      }
+      if (url.pathname === '/sync/suggestions' && req.method === 'GET') {
+        sendJson(res, 200, sync.suggestions());
+        return;
+      }
+      const sugg = url.pathname.match(/^\/sync\/suggestions\/([^/]+)$/);
+      if (sugg && req.method === 'PUT') {
+        const body = await readJsonBody(req);
+        sendJson(res, 200, sync.setSuggestion(decodeURIComponent(sugg[1]), body));
+        return;
+      }
+      if (sugg && req.method === 'DELETE') {
+        sendJson(res, 200, sync.clearSuggestion(decodeURIComponent(sugg[1]), url.searchParams.get('by')));
         return;
       }
       const marker = url.pathname.match(/^\/sync\/markers\/([^/]+)$/);
