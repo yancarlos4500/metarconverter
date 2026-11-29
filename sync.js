@@ -130,6 +130,23 @@ function snapshot(now = Date.now()) {
   };
 }
 
+// Richer read-only view for the website: same as the snapshot plus the
+// responsibility chains, timestamps and who set what. Plugins keep using
+// snapshot(), whose shape they depend on.
+function overview(now = Date.now()) {
+  const snap = snapshot(now);
+  return {
+    ...snap,
+    controllers: onlineControllers(now).map((c) => ({
+      callsign: c.callsign, positionId: c.positionId, plugin: c.plugin, lastSeen: c.lastSeen,
+    })),
+    chains: state.chains,
+    squawks: Object.entries(state.squawks).map(([callsign, s]) => ({ callsign, ...s })),
+    markers: Object.values(state.markers),
+    limits: { markers: MAX_MARKERS },
+  };
+}
+
 function httpError(status, message) {
   return Object.assign(new Error(message), { statusCode: status });
 }
@@ -341,6 +358,7 @@ function prune(pilotCallsigns) {
 module.exports = {
   heartbeat,
   snapshot,
+  overview,
   setHold,
   clearHold,
   setPromotion,

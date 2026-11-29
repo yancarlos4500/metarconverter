@@ -342,6 +342,99 @@
       border-radius: var(--radius-sm);
     }
 
+    /* Tabs */
+    .tabs {
+      display: flex; gap: 4px; margin-top: 12px;
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 3px;
+    }
+    .tabs button {
+      flex: 1 1 0; border: none; background: transparent; color: var(--text-dim);
+      padding: 6px 8px; font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .tabs button:hover { background: var(--panel-2); }
+    .tabs button.active { background: var(--panel-3); color: var(--text); }
+    .tabs .badge {
+      font-family: var(--mono); font-size: 10px;
+      background: var(--panel-2); border: 1px solid var(--border);
+      padding: 0 6px; border-radius: 999px; color: var(--text-dim);
+    }
+    .tabs button.active .badge { border-color: var(--border-strong); }
+    [hidden] { display: none !important; }
+
+    /* Sync panel */
+    .sync-row {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; padding: 8px 11px; margin-bottom: 5px;
+      background: var(--panel-2); border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    .sync-row.clickable { cursor: pointer; }
+    .sync-row.clickable:hover { border-color: var(--border-strong); }
+    .sync-row .left { min-width: 0; flex: 1 1 auto; }
+    .sync-row .right { flex: 0 0 auto; text-align: right; display: flex; align-items: center; gap: 6px; }
+    .cs { font-family: var(--mono); font-weight: 700; font-size: 13px; }
+    .meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .meta .mono, .mono { font-family: var(--mono); }
+    .code {
+      font-family: var(--mono); font-weight: 700; font-size: 12px;
+      color: #93c5fd; background: var(--info-bg);
+      border: 1px solid rgba(59,130,246,.4);
+      border-radius: var(--radius-sm); padding: 3px 8px;
+    }
+    .code.warn { color: var(--warn); background: var(--warn-bg); border-color: rgba(245,158,11,.4); }
+    .pill.live { background: var(--success-bg); color: var(--success); border-color: rgba(34,197,94,.4); }
+    .pill.stale { background: var(--panel-3); color: var(--muted); }
+    .pill.cat-IFR { color: #93c5fd; border-color: rgba(59,130,246,.45); }
+    .pill.cat-VFR { color: #86efac; border-color: rgba(34,197,94,.4); }
+    .pill.cat-LOCAL { color: #fcd34d; border-color: rgba(245,158,11,.4); }
+    .pill.cat-MILITARY { color: #fca5a5; border-color: rgba(239,68,68,.4); }
+    .apt-card {
+      background: var(--panel-2); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 9px 11px; margin-bottom: 5px;
+    }
+    .apt-card .top { display: flex; align-items: center; gap: 8px; }
+    .apt-card .rwys { margin-left: auto; display: flex; gap: 4px; align-items: center; }
+    .rwy {
+      font-family: var(--mono); font-size: 11px; font-weight: 700;
+      padding: 2px 6px; border-radius: 4px; background: var(--bg);
+      border: 1px solid var(--border); color: var(--text);
+    }
+    .rwy .k { color: var(--muted); font-weight: 500; margin-right: 3px; }
+    .chain { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 7px; }
+    .chain span {
+      font-family: var(--mono); font-size: 10px; padding: 1px 5px;
+      border-radius: 4px; background: var(--bg); color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .chain span.on { color: var(--text-dim); border-color: var(--border-strong); }
+    .chain span.handler { color: var(--success); border-color: rgba(34,197,94,.5); background: var(--success-bg); }
+    .marker-lines {
+      font-family: var(--mono); font-size: 12px; font-weight: 700;
+      color: #fde68a; white-space: pre; line-height: 1.3;
+    }
+    .sync-key {
+      display: flex; gap: 6px; margin-top: 8px;
+    }
+    .sync-key input {
+      flex: 1 1 auto; min-width: 0; padding: 7px 9px;
+      background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: var(--radius-sm);
+      font-size: 12px; font-family: var(--mono);
+    }
+    .sync-text-marker {
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700;
+      color: #fde68a; white-space: pre; line-height: 1.25;
+      text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 2px #000;
+      pointer-events: auto;
+    }
+    .sync-text-marker::before {
+      content: ""; position: absolute; left: -4px; top: -4px;
+      width: 6px; height: 6px; border-radius: 50%;
+      background: #fde68a; box-shadow: 0 0 0 1px #000;
+    }
+
     /* Scrollbar */
     ::-webkit-scrollbar { width: 9px; height: 9px; }
     ::-webkit-scrollbar-track { background: transparent; }
@@ -410,8 +503,12 @@
           <span class="status-text" id="status">Loading…</span>
           <button id="refresh" class="primary" title="Force VATSIM refresh">Refresh</button>
         </div>
+        <nav class="tabs" role="tablist">
+          <button id="tab-gates" class="active" role="tab" aria-selected="true">Gates</button>
+          <button id="tab-sync" role="tab" aria-selected="false">Plugin sync <span class="badge" id="sync-badge">–</span></button>
+        </nav>
       </header>
-      <div class="sidebar-body">
+      <div class="sidebar-body" id="panel-gates">
         <div class="section-title">
           <span>Airports</span>
           <span class="count" id="airport-count">0</span>
@@ -421,6 +518,9 @@
         </div>
         <div id="airport-list"></div>
         <div id="airport-detail"></div>
+      </div>
+      <div class="sidebar-body" id="panel-sync" hidden>
+        <div id="sync-content"><div class="empty">Loading shared state…</div></div>
       </div>
     </aside>
   </div>
@@ -451,9 +551,12 @@
     initialBase.addTo(map);
     if (initialBase === satelliteBase) labelsOverlay.addTo(map);
 
+    // Distributed Text Markers shared by the plugins.
+    const syncMarkerLayer = L.layerGroup().addTo(map);
+
     L.control.layers(
       { 'Satellite': satelliteBase, 'Street map': darkBase },
-      { 'Place labels': labelsOverlay },
+      { 'Place labels': labelsOverlay, 'Text markers': syncMarkerLayer },
       { position: 'topright', collapsed: false }
     ).addTo(map);
 
@@ -756,6 +859,254 @@
         });
       } catch { /* ignore */ }
     }
+
+    // ---------------------------------------------------------- plugin sync
+    // Read-only view of what the EuroScope plugins share (GET /sync/overview).
+    const SYNC_POLL_MS = 5000;
+    let syncKey = (() => { try { return localStorage.getItem('syncKey') || ''; } catch (_) { return ''; } })();
+    let syncData = null;
+    let syncError = null;
+    let syncNeedsKey = false;
+    let syncTimer = null;
+
+    function ago(ms) {
+      if (ms == null || !isFinite(ms)) return '';
+      const s = Math.max(0, Math.round(ms / 1000));
+      if (s < 60) return s + 's ago';
+      const m = Math.round(s / 60);
+      if (m < 60) return m + ' min ago';
+      const h = Math.floor(m / 60);
+      return h + ' h ' + (m % 60) + ' min ago';
+    }
+
+    async function loadSync() {
+      try {
+        const headers = syncKey ? { 'X-Sync-Key': syncKey } : {};
+        const res = await fetch('/sync/overview', { headers, cache: 'no-store' });
+        if (res.status === 401) {
+          syncNeedsKey = true; syncData = null; syncError = null;
+        } else {
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.error || res.statusText);
+          syncNeedsKey = false; syncError = null; syncData = data;
+        }
+      } catch (e) {
+        syncError = e.message || String(e);
+      }
+      renderSync();
+      renderSyncMarkers();
+    }
+
+    function startSyncPolling() {
+      if (syncTimer) clearInterval(syncTimer);
+      loadSync();
+      syncTimer = setInterval(loadSync, SYNC_POLL_MS);
+    }
+
+    function section(title, count, body) {
+      return `<div class="section-title"><span>${title}</span>` +
+        (count == null ? '' : `<span class="count">${count}</span>`) + `</div>` + body;
+    }
+
+    function renderSync() {
+      const el = document.getElementById('sync-content');
+      const badge = document.getElementById('sync-badge');
+
+      if (syncNeedsKey) {
+        badge.textContent = '🔒';
+        // Keep the prompt that's already there so polling doesn't wipe what's being typed.
+        if (el.querySelector('#sync-key-input')) return;
+        el.innerHTML =
+          '<div class="empty">This server protects the sync API with a key. Enter it to view the shared state; it is kept in this browser only.' +
+          '<div class="sync-key"><input type="password" id="sync-key-input" placeholder="X-Sync-Key" autocomplete="off" />' +
+          '<button class="primary" id="sync-key-save">View</button></div></div>';
+        const save = () => {
+          syncKey = el.querySelector('#sync-key-input').value.trim();
+          try { localStorage.setItem('syncKey', syncKey); } catch (_) { /* ignore */ }
+          startSyncPolling();
+        };
+        el.querySelector('#sync-key-save').addEventListener('click', save);
+        el.querySelector('#sync-key-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') save(); });
+        return;
+      }
+      if (!syncData) {
+        badge.textContent = '!';
+        el.innerHTML = `<div class="empty">${syncError ? 'Could not load shared state: ' + escapeHtml(syncError) : 'Loading shared state…'}</div>`;
+        return;
+      }
+
+      const d = syncData;
+      const now = d.serverTime || Date.now();
+      const controllers = [...(d.controllers || [])].sort((a, b) => a.callsign.localeCompare(b.callsign));
+      const online = new Set(controllers.map((c) => c.positionId).filter(Boolean));
+      const holds = Object.entries(d.holds || {}).sort((a, b) => a[1].fix.localeCompare(b[1].fix) || a[0].localeCompare(b[0]));
+      const squawks = [...(d.squawks || [])].sort((a, b) => a.callsign.localeCompare(b.callsign));
+      const markersList = [...(d.markers || [])].sort((a, b) => Number(a.id) - Number(b.id));
+      const promos = {};
+      Object.entries(d.promotions || {}).forEach(([key, p]) => {
+        const [icao, cs] = key.split('|');
+        (promos[icao] = promos[icao] || []).push({ cs, ...p });
+      });
+      const promoCount = Object.values(promos).reduce((n, l) => n + l.length, 0);
+
+      badge.textContent = String(controllers.length);
+
+      let html = '';
+      html += `<div class="stats" style="margin-top:0">`;
+      html += `<div class="stat total"><div class="v">${controllers.length}</div><div class="l">Controllers</div></div>`;
+      html += `<div class="stat used"><div class="v">${holds.length}</div><div class="l">Holds</div></div>`;
+      html += `<div class="stat free"><div class="v">${squawks.length}</div><div class="l">Squawks</div></div>`;
+      html += `<div class="stat total"><div class="v">${markersList.length}</div><div class="l">Markers</div></div>`;
+      html += `</div>`;
+      html += `<div class="meta" style="margin-top:6px">Live view, refreshed every ${SYNC_POLL_MS / 1000}s${syncError ? ' · <span style="color:var(--danger)">last refresh failed: ' + escapeHtml(syncError) + '</span>' : ''}. State v${d.version}.</div>`;
+
+      // Controllers
+      html += section('Connected controllers', controllers.length, controllers.length === 0
+        ? '<div class="empty">No controllers have the plugin connected.</div>'
+        : controllers.map((c) => `
+          <div class="sync-row">
+            <div class="left">
+              <div class="cs">${escapeHtml(c.callsign)}</div>
+              <div class="meta">${escapeHtml(c.plugin || 'plugin')} · heartbeat ${escapeHtml(ago(now - c.lastSeen))}</div>
+            </div>
+            <div class="right">${c.positionId ? `<span class="code">${escapeHtml(c.positionId)}</span>` : '<span class="pill">no position</span>'}</div>
+          </div>`).join(''));
+
+      // Airports: SID handler, runways, responsibility chain
+      const icaos = [...new Set([
+        ...Object.keys(d.chains || {}), ...Object.keys(d.handlers || {}), ...Object.keys(d.runways || {})
+      ])].sort();
+      html += section('Airports · SID handler & runways', icaos.length, icaos.length === 0
+        ? '<div class="empty">No airport data yet (sent with the first heartbeat).</div>'
+        : icaos.map((icao) => {
+          const handler = (d.handlers || {})[icao];
+          const r = (d.runways || {})[icao];
+          const chain = (d.chains || {})[icao] || [];
+          const hpos = handler ? ((controllers.find((c) => c.callsign === handler) || {}).positionId) : null;
+          let rw = '';
+          if (r) {
+            if (r.dep) rw += `<span class="rwy"><span class="k">DEP</span>${escapeHtml(r.dep)}</span>`;
+            if (r.arr) rw += `<span class="rwy"><span class="k">ARR</span>${escapeHtml(r.arr)}</span>`;
+            rw += r.live
+              ? '<span class="pill live" title="Published by the current handler">live</span>'
+              : `<span class="pill stale" title="Published by ${escapeHtml(r.by)}, who is no longer the handler">stale</span>`;
+          } else {
+            rw = '<span class="meta">no runways</span>';
+          }
+          return `
+            <div class="apt-card">
+              <div class="top">
+                <span class="airport-icao">${escapeHtml(icao)}</span>
+                <div style="min-width:0">
+                  <div class="cs" style="font-size:12px">${handler ? escapeHtml(handler) : '<span style="color:var(--muted)">No handler</span>'}</div>
+                  <div class="meta">${r ? 'runways by ' + escapeHtml(r.by) + ' · ' + escapeHtml(ago(now - r.at)) : 'SID handler'}</div>
+                </div>
+                <div class="rwys">${rw}</div>
+              </div>
+              ${chain.length ? `<div class="chain" title="Responsibility chain (most local first)">${chain.map((p) =>
+                `<span class="${p === hpos ? 'handler' : (online.has(p) ? 'on' : '')}">${escapeHtml(p)}</span>`).join('')}</div>` : ''}
+            </div>`;
+        }).join(''));
+
+      // Holds
+      html += section('Holding list', holds.length, holds.length === 0
+        ? '<div class="empty">No aircraft in the holding list.</div>'
+        : holds.map(([cs, h]) => `
+          <div class="sync-row">
+            <div class="left">
+              <div class="cs">${escapeHtml(cs)}</div>
+              <div class="meta">by ${escapeHtml(h.by)} · ${escapeHtml(ago(now - h.at))}</div>
+            </div>
+            <div class="right"><span class="code warn">${escapeHtml(h.fix)}</span></div>
+          </div>`).join(''));
+
+      // Arrival-sequence promotions
+      html += section('Arrival sequence promotions', promoCount, promoCount === 0
+        ? '<div class="empty">No promoted arrivals.</div>'
+        : Object.keys(promos).sort().map((icao) => promos[icao]
+          .sort((a, b) => b.n - a.n || a.cs.localeCompare(b.cs))
+          .map((p) => `
+            <div class="sync-row">
+              <div class="left">
+                <div class="cs">${escapeHtml(p.cs)} <span class="pill">${escapeHtml(icao)}</span></div>
+                <div class="meta">by ${escapeHtml(p.by)} · ${escapeHtml(ago(now - p.at))}</div>
+              </div>
+              <div class="right"><span class="code" title="Promoted ${p.n} place(s)">▲ ${p.n}</span></div>
+            </div>`).join('')).join(''));
+
+      // Squawks
+      html += section('Squawk reservations', squawks.length, squawks.length === 0
+        ? '<div class="empty">No codes reserved.</div>'
+        : squawks.map((s) => `
+          <div class="sync-row">
+            <div class="left">
+              <div class="cs">${escapeHtml(s.callsign)} <span class="pill cat-${escapeHtml(s.category)}">${escapeHtml(s.category)}</span></div>
+              <div class="meta">by ${escapeHtml(s.by)} · ${escapeHtml(ago(now - s.at))}</div>
+            </div>
+            <div class="right"><span class="code">${escapeHtml(s.code)}</span></div>
+          </div>`).join(''));
+
+      // Text markers
+      const maxMarkers = (d.limits && d.limits.markers) || 100;
+      html += section('Text markers', `${markersList.length} / ${maxMarkers}`, markersList.length === 0
+        ? '<div class="empty">No text markers placed.</div>'
+        : markersList.map((m) => `
+          <div class="sync-row clickable" data-marker="${escapeHtml(m.id)}" title="Show on map">
+            <div class="left">
+              <div class="marker-lines">${(m.lines || []).map(escapeHtml).join('\n')}</div>
+              <div class="meta">by ${escapeHtml(m.by)}${m.pos ? ' (' + escapeHtml(m.pos) + ')' : ''}${m.at ? ' · ' + escapeHtml(ago(now - m.at)) : ''} · <span class="mono">${m.lat.toFixed(4)}, ${m.lon.toFixed(4)}</span></div>
+            </div>
+            <div class="right"><span class="pill">#${escapeHtml(m.id)}</span></div>
+          </div>`).join(''));
+
+      const scroll = document.getElementById('panel-sync').scrollTop;
+      el.innerHTML = html;
+      document.getElementById('panel-sync').scrollTop = scroll;
+      el.querySelectorAll('[data-marker]').forEach((row) => {
+        row.addEventListener('click', () => {
+          const m = markersList.find((x) => x.id === row.dataset.marker);
+          if (!m) return;
+          if (!map.hasLayer(syncMarkerLayer)) syncMarkerLayer.addTo(map);
+          map.flyTo([m.lat, m.lon], Math.max(map.getZoom(), 11));
+        });
+      });
+    }
+
+    function renderSyncMarkers() {
+      syncMarkerLayer.clearLayers();
+      if (!syncData) return;
+      (syncData.markers || []).forEach((m) => {
+        const text = (m.lines || []).map(escapeHtml).join('\n');
+        L.marker([m.lat, m.lon], {
+          icon: L.divIcon({
+            className: '',
+            html: `<div class="sync-text-marker" style="position:relative">${text}</div>`,
+            iconSize: null,
+            iconAnchor: [-4, 0],
+          }),
+          keyboard: false,
+        })
+          .bindTooltip(`Text marker #${escapeHtml(m.id)} · by ${escapeHtml(m.by)}${m.pos ? ' (' + escapeHtml(m.pos) + ')' : ''}`, { direction: 'top' })
+          .addTo(syncMarkerLayer);
+      });
+    }
+
+    function showTab(name) {
+      const gates = name === 'gates';
+      document.getElementById('panel-gates').hidden = !gates;
+      document.getElementById('panel-sync').hidden = gates;
+      document.getElementById('tab-gates').classList.toggle('active', gates);
+      document.getElementById('tab-sync').classList.toggle('active', !gates);
+      document.getElementById('tab-gates').setAttribute('aria-selected', String(gates));
+      document.getElementById('tab-sync').setAttribute('aria-selected', String(!gates));
+      try { localStorage.setItem('sidebarTab', name); } catch (_) { /* ignore */ }
+    }
+    document.getElementById('tab-gates').addEventListener('click', () => showTab('gates'));
+    document.getElementById('tab-sync').addEventListener('click', () => showTab('sync'));
+    if (location.hash === '#sync' || (() => { try { return localStorage.getItem('sidebarTab') === 'sync'; } catch (_) { return false; } })()) {
+      showTab('sync');
+    }
+    startSyncPolling();
 
     document.getElementById('refresh').addEventListener('click', refreshAll);
     document.getElementById('airport-filter').addEventListener('input', (e) => {

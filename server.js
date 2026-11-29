@@ -210,6 +210,7 @@ const server = http.createServer(async (req, res) => {
         forceRefresh: 'POST /gates/refresh',
         syncHeartbeat: 'POST /sync/heartbeat  body:{callsign,positionId,plugin,chains,runways}',
         syncState: 'GET /sync/state',
+        syncOverview: 'GET /sync/overview  (website view: state + chains, timestamps, authors)',
         syncHold: 'PUT|DELETE /sync/holds/:callsign  body:{fix,by} / ?by=',
         syncPromotion: 'PUT /sync/promotions/:icao/:callsign  body:{n,by}',
         syncSquawk: 'POST /sync/squawk  body:{callsign,category,current,exclude,by}',
@@ -235,6 +236,10 @@ const server = http.createServer(async (req, res) => {
     try {
       if (url.pathname === '/sync/state' && req.method === 'GET') {
         sendJson(res, 200, sync.snapshot());
+        return;
+      }
+      if (url.pathname === '/sync/overview' && req.method === 'GET') {
+        sendJson(res, 200, sync.overview());
         return;
       }
       if (url.pathname === '/sync/heartbeat' && req.method === 'POST') {

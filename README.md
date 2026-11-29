@@ -57,6 +57,7 @@ Shared state for the Santo Domingo FIR EuroScope plugin, so every controller run
 - **Squawks** (`POST /sync/squawk` body `{callsign, category, current, exclude, by}`): one allocator for every plugin. Categories and blocks: `IFR` 4001–4077/4101–4177/1101–1177, `VFR` 1201–1277, `LOCAL` 1517–1577, `MILITARY` 1501–1516 (octal, no `xx00` codes). A code is free when no other flight has it reserved here, no other pilot on the VATSIM network squawks or has it assigned, and it isn't in `exclude` (codes the caller's EuroScope sees in use). `current` is kept when it's free. Reservations last while the pilot is on the network (+30 min, max 3 h).
 - **Distributed Text Markers** (`POST /sync/markers` body `{lat, lon, lines, by}` → `{id}`, `DELETE /sync/markers/:id?by=CS`): up to 100 markers of up to 3 lines × 12 characters, shown on every plugin's radar screen. Any connected controller can delete any marker. They are dropped when the last connected controller goes away.
 - `GET /sync/state` shows the current snapshot.
+- `GET /sync/overview` is the same plus responsibility chains, timestamps and who set what. The website's **Plugin sync** tab (`/#sync`) shows it live (every 5 s) and draws the text markers on the map; if `SYNC_KEY` is set it asks for the key once and keeps it in the browser.
 
 State is in memory only (a redeploy rebuilds it from the next heartbeats).
 
